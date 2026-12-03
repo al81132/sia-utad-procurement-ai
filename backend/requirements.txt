@@ -9,3 +9,5 @@ scikit-learn
 joblib
 streamlit
 requests
+pytest
+httpx

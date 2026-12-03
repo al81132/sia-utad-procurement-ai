@@ -1,9 +1,12 @@
 import json
+from pathlib import Path
+
 import requests
 import streamlit as st
 import pandas as pd
 
 API_URL = "http://127.0.0.1:8000"
+DEMO_PATH = Path(__file__).resolve().parents[1] / "data" / "demo" / "pedidos_demo.json"
 
 st.set_page_config(page_title="SIA Procurement AI", layout="wide")
 st.title("🛡️ Apoio à Decisão na Validação de Compras (Gestão por Exceção)")
@@ -19,6 +22,25 @@ try:
     st.sidebar.metric("Bloqueados pelo Auditor", kpis["bloqueados_auditor"])
 except Exception as e:
     st.sidebar.error(f"⚠️ Sem ligação à API: {e}")
+
+st.sidebar.divider()
+st.sidebar.header("🤖 Componente de IA")
+try:
+    ia = requests.get(f"{API_URL}/ia/estado", timeout=2).json()
+    if ia.get("modelo_carregado"):
+        st.sidebar.success(f"Modelo ativo: `{ia['versao_modelo']}`")
+        m = ia.get("metricas_teste", {})
+        if m:
+            st.sidebar.caption(
+                f"Avaliação no conjunto de teste — falsos positivos: {m['fpr'] * 100:.1f}% · "
+                f"fraudes detetadas: {m['recall'] * 100:.1f}% · precisão: {m['precisao'] * 100:.1f}%"
+            )
+        st.sidebar.caption(f"Limiar de exceção: score ≥ {ia['limiar_risco']:.0f}% ou valor ≥ 1000 €")
+    else:
+        st.sidebar.error("Modo FALLBACK: modelo não encontrado. Todos os pedidos vão para revisão manual.")
+        st.sidebar.caption("Treinar com: `python -m ml.train_model`")
+except Exception:
+    st.sidebar.warning("Estado da IA indisponível")
 
 st.sidebar.divider()
 st.sidebar.header("⚙️ Controlo de Resiliência (RNF04)")
@@ -70,12 +92,13 @@ with tab_auditor:
                         st.metric("Score de Risco", "N/A (Fallback)")
 
                     razoes = json.loads(p["explicabilidade_json"]) if p.get("explicabilidade_json") else []
+                    st.caption("Resultado produzido por IA — apoio à decisão, não decisão final.")
                     st.write("**Fatores Explicativos (XAI):**")
                     for r in razoes:
                         st.markdown(f"- {r}")
 
                 st.divider()
-                c_aud, c_just, c_btn1, c_btn2 = st.columns([1, 2, 1, 1])
+                c_aud, c_just, c_btn1, c_btn3, c_btn2 = st.columns([1, 2, 1, 1, 1])
                 auditor_nome = c_aud.text_input("ID Auditor", value="AUD_MARTA", key=f"aud_{p['id']}")
                 justificacao = c_just.text_input("Justificação da Decisão", placeholder="Ex: Validado com fornecedor / Fracionamento confirmado", key=f"just_{p['id']}")
 
@@ -86,6 +109,17 @@ with tab_auditor:
                         requests.post(f"{API_URL}/pedidos/{p['id']}/decisao", timeout=2, json={
                             "auditor_id": auditor_nome,
                             "decisao": "APROVADO_HUMANO",
+                            "justificacao": justificacao
+                        })
+                        st.rerun()
+
+                if c_btn3.button("❓ Pedir Esclarecimento", key=f"esc_{p['id']}", use_container_width=True):
+                    if len(justificacao.strip()) < 3:
+                        st.error("Indica o que precisa de ser esclarecido.")
+                    else:
+                        requests.post(f"{API_URL}/pedidos/{p['id']}/decisao", timeout=2, json={
+                            "auditor_id": auditor_nome,
+                            "decisao": "ESCLARECIMENTO",
                             "justificacao": justificacao
                         })
                         st.rerun()
@@ -143,7 +177,7 @@ with tab_erp:
         st.caption("Carrega os cenários preparados em `data/demo/pedidos_demo.json` com 1 clique:")
         if st.button("▶️ Executar Lote de Demonstração (4 Pedidos)", use_container_width=True):
             try:
-                with open("data/demo/pedidos_demo.json", "r", encoding="utf-8") as f:
+                with open(DEMO_PATH, "r", encoding="utf-8") as f:
                     cenarios = json.load(f)
                 for c in cenarios:
                     requests.post(f"{API_URL}/pedidos", params={"simular_falha_ia": simular_falha}, timeout=2, json=c)

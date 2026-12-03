@@ -1,0 +1,220 @@
+{
+  "versao_modelo": "LOGREG_V1.0",
+  "algoritmo": "LogisticRegression",
+  "data_treino_utc": "2026-12-03T18:50:42+00:00",
+  "scikit_learn": "1.9.1",
+  "dados": {
+    "ficheiro": "data/raw/compras_historicas.csv",
+    "total": 1999,
+    "fraudes": 249,
+    "divisao": "temporal 80/20 (treino = mais antigo, teste = mais recente)",
+    "treino": {
+      "pedidos": 1599,
+      "fraudes": 197,
+      "de": "2026-01-01 10:00:00",
+      "ate": "2026-05-14 10:00:00"
+    },
+    "teste": {
+      "pedidos": 400,
+      "fraudes": 52,
+      "de": "2026-05-14 10:00:00",
+      "ate": "2026-06-16 23:00:00"
+    }
+  },
+  "features": {
+    "valor": "Montante do pedido (€)",
+    "pedidos_mesmo_nif_48h": "N.º de pedidos anteriores ao mesmo fornecedor (NIF) nas últimas 48h",
+    "total_acumulado_nif_48h": "Montante acumulado ao mesmo NIF em 48h, incluindo o pedido atual (€)",
+    "pedidos_mesmo_req_nif_48h": "N.º de pedidos anteriores do mesmo requerente ao mesmo NIF em 48h",
+    "racio_valor_mediana_categoria": "Valor do pedido / mediana histórica da categoria",
+    "zona_pre_teto": "Valor entre 600 € e 999,99 € (logo abaixo do teto de auto-aprovação)",
+    "acumulado_excede_teto": "Acumulado 48h >= 1000 € apesar de cada pedido ser < 1000 €"
+  },
+  "limiar_risco": 0.3,
+  "meta_falsos_positivos": 0.15,
+  "cumpre_meta_falsos_positivos": true,
+  "validacao_cruzada_treino": {
+    "RandomForest": {
+      "limiar": 0.3,
+      "matriz_confusao": {
+        "VN": 1366,
+        "FP": 36,
+        "FN": 58,
+        "VP": 139
+      },
+      "taxa_falsos_positivos_FPR": 0.0257,
+      "falsos_alertas_na_fila_FDR": 0.2057,
+      "precisao": 0.7943,
+      "recall_detecao_fraude": 0.7056,
+      "f1": 0.7473,
+      "roc_auc": 0.9547,
+      "pr_auc": 0.8169
+    },
+    "HistGradientBoosting": {
+      "limiar": 0.3,
+      "matriz_confusao": {
+        "VN": 1357,
+        "FP": 45,
+        "FN": 57,
+        "VP": 140
+      },
+      "taxa_falsos_positivos_FPR": 0.0321,
+      "falsos_alertas_na_fila_FDR": 0.2432,
+      "precisao": 0.7568,
+      "recall_detecao_fraude": 0.7107,
+      "f1": 0.733,
+      "roc_auc": 0.9557,
+      "pr_auc": 0.8188
+    },
+    "LogisticRegression": {
+      "limiar": 0.3,
+      "matriz_confusao": {
+        "VN": 1386,
+        "FP": 16,
+        "FN": 65,
+        "VP": 132
+      },
+      "taxa_falsos_positivos_FPR": 0.0114,
+      "falsos_alertas_na_fila_FDR": 0.1081,
+      "precisao": 0.8919,
+      "recall_detecao_fraude": 0.6701,
+      "f1": 0.7652,
+      "roc_auc": 0.9462,
+      "pr_auc": 0.7902
+    }
+  },
+  "teste": {
+    "limiar": 0.3,
+    "matriz_confusao": {
+      "VN": 346,
+      "FP": 2,
+      "FN": 15,
+      "VP": 37
+    },
+    "taxa_falsos_positivos_FPR": 0.0057,
+    "falsos_alertas_na_fila_FDR": 0.0513,
+    "precisao": 0.9487,
+    "recall_detecao_fraude": 0.7115,
+    "f1": 0.8132,
+    "roc_auc": 0.9586,
+    "pr_auc": 0.8619
+  },
+  "teste_taxa_stp": 0.8075,
+  "baseline_heuristica_v01_teste": {
+    "limiar": 0.3,
+    "matriz_confusao": {
+      "VN": 150,
+      "FP": 198,
+      "FN": 5,
+      "VP": 47
+    },
+    "taxa_falsos_positivos_FPR": 0.569,
+    "falsos_alertas_na_fila_FDR": 0.8082,
+    "precisao": 0.1918,
+    "recall_detecao_fraude": 0.9038,
+    "f1": 0.3165,
+    "roc_auc": 0.7793,
+    "pr_auc": 0.2846
+  },
+  "baseline_heuristica_v01_taxa_stp": 0.35,
+  "sensibilidade_limiar_teste": [
+    {
+      "limiar": 0.2,
+      "taxa_falsos_positivos_FPR": 0.0201,
+      "falsos_alertas_na_fila_FDR": 0.1591,
+      "precisao": 0.8409,
+      "recall_detecao_fraude": 0.7115,
+      "f1": 0.7708,
+      "roc_auc": 0.9586,
+      "pr_auc": 0.8619,
+      "taxa_stp": 0.795
+    },
+    {
+      "limiar": 0.3,
+      "taxa_falsos_positivos_FPR": 0.0057,
+      "falsos_alertas_na_fila_FDR": 0.0513,
+      "precisao": 0.9487,
+      "recall_detecao_fraude": 0.7115,
+      "f1": 0.8132,
+      "roc_auc": 0.9586,
+      "pr_auc": 0.8619,
+      "taxa_stp": 0.8075
+    },
+    {
+      "limiar": 0.4,
+      "taxa_falsos_positivos_FPR": 0.0057,
+      "falsos_alertas_na_fila_FDR": 0.0513,
+      "precisao": 0.9487,
+      "recall_detecao_fraude": 0.7115,
+      "f1": 0.8132,
+      "roc_auc": 0.9586,
+      "pr_auc": 0.8619,
+      "taxa_stp": 0.8075
+    },
+    {
+      "limiar": 0.5,
+      "taxa_falsos_positivos_FPR": 0.0057,
+      "falsos_alertas_na_fila_FDR": 0.0513,
+      "precisao": 0.9487,
+      "recall_detecao_fraude": 0.7115,
+      "f1": 0.8132,
+      "roc_auc": 0.9586,
+      "pr_auc": 0.8619,
+      "taxa_stp": 0.8075
+    },
+    {
+      "limiar": 0.6,
+      "taxa_falsos_positivos_FPR": 0.0057,
+      "falsos_alertas_na_fila_FDR": 0.0513,
+      "precisao": 0.9487,
+      "recall_detecao_fraude": 0.7115,
+      "f1": 0.8132,
+      "roc_auc": 0.9586,
+      "pr_auc": 0.8619,
+      "taxa_stp": 0.8075
+    },
+    {
+      "limiar": 0.7,
+      "taxa_falsos_positivos_FPR": 0.0057,
+      "falsos_alertas_na_fila_FDR": 0.0526,
+      "precisao": 0.9474,
+      "recall_detecao_fraude": 0.6923,
+      "f1": 0.8,
+      "roc_auc": 0.9586,
+      "pr_auc": 0.8619,
+      "taxa_stp": 0.81
+    }
+  ],
+  "recall_por_posicao_cadeia": {
+    "1.º pedido da cadeia": {
+      "fraudes": 15,
+      "detetadas_pct": 0.0
+    },
+    "2.º pedido": {
+      "fraudes": 17,
+      "detetadas_pct": 1.0
+    },
+    "3.º pedido ou seguinte": {
+      "fraudes": 20,
+      "detetadas_pct": 1.0
+    }
+  },
+  "importancia_features": {
+    "zona_pre_teto": 0.5137,
+    "pedidos_mesmo_req_nif_48h": 0.2626,
+    "total_acumulado_nif_48h": 0.0604,
+    "racio_valor_mediana_categoria": 0.0545,
+    "valor": 0.0472,
+    "pedidos_mesmo_nif_48h": 0.0333,
+    "acumulado_excede_teto": 0.0282
+  },
+  "coeficientes_padronizados": {
+    "valor": 0.264,
+    "pedidos_mesmo_nif_48h": -0.1862,
+    "total_acumulado_nif_48h": 0.3373,
+    "pedidos_mesmo_req_nif_48h": 1.4673,
+    "racio_valor_mediana_categoria": 0.3048,
+    "zona_pre_teto": 2.8712,
+    "acumulado_excede_teto": 0.1578
+  }
+}
