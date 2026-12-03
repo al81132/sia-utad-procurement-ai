@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+pandas
+numpy
+faker
+scikit-learn
+joblib
+streamlit
+requests
