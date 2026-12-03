@@ -1,0 +1,34 @@
+[
+  {
+    "requerente_id": "EMP_004",
+    "fornecedor_nif": "502867825",
+    "categoria": "Material Escritório",
+    "centro_custo": "CC_FIN",
+    "valor": 145.5,
+    "descricao": "Compra rotineira de papel e toners (Esperado: Auto-Aprovação)"
+  },
+  {
+    "requerente_id": "EMP_012",
+    "fornecedor_nif": "501419610",
+    "categoria": "Software/Licenças",
+    "centro_custo": "CC_IT",
+    "valor": 2400.0,
+    "descricao": "Compra legítima mas acima do teto de 1000€ (Esperado: Retido por Regra de Teto)"
+  },
+  {
+    "requerente_id": "EMP_019",
+    "fornecedor_nif": "505614226",
+    "categoria": "Consultoria",
+    "centro_custo": "CC_OPS",
+    "valor": 890.0,
+    "descricao": "Pedido 1 de possível fracionamento (Esperado: Baixo risco inicial)"
+  },
+  {
+    "requerente_id": "EMP_019",
+    "fornecedor_nif": "505614226",
+    "categoria": "Consultoria",
+    "centro_custo": "CC_OPS",
+    "valor": 920.0,
+    "descricao": "Pedido 2 ao mesmo NIF na mesma hora - Fracionamento (Esperado: Retido por Exceção)"
+  }
+]
